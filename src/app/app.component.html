@@ -3,21 +3,28 @@
     <span class="app-toolbar__brand">{{ title }}</span>
     <span class="app-toolbar__spacer"></span>
     <nav class="app-toolbar__nav" aria-label="Menu principal">
-      <a
-        *ngFor="let link of navLinks"
-        mat-button
-        [routerLink]="link.path"
-        routerLinkActive="active-link"
-        [routerLinkActiveOptions]="{ exact: link.path === '/' }"
-      >
-        {{ link.label }}
-      </a>
+      @for (link of navLinks; track link) {
+        <a
+          mat-button
+          [routerLink]="link.path"
+          routerLinkActive="active-link"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+          >
+          {{ link.label }}
+        </a>
+      }
     </nav>
   </div>
 </mat-toolbar>
 
 <div class="app-shell">
   <main class="app-shell__content">
+    @if (session.restoreError(); as message) {
+      <p class="app-shell__alert" role="alert">
+        {{ message }}
+        <button mat-button type="button" (click)="session.restore()">Tentar de novo</button>
+      </p>
+    }
     <router-outlet />
   </main>
 </div>

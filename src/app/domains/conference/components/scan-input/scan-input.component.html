@@ -10,15 +10,16 @@
         matInput
         #scanBox
         type="text"
+        [disabled]="disabled"
         (keyup.enter)="submitFrom(scanBox)"
         autocomplete="off"
       />
-      <button mat-icon-button matSuffix color="primary" (click)="submitFrom(scanBox)">
+      <button mat-icon-button matSuffix color="primary" type="button" aria-label="Registrar código" [disabled]="disabled" (click)="submitFrom(scanBox)">
         <mat-icon>send</mat-icon>
       </button>
     </mat-form-field>
     <div class="ml-panel__actions scan-actions">
-      <button mat-raised-button color="primary" class="ml-btn ml-btn-sm" (click)="submitFrom(scanBox)">
+      <button mat-raised-button color="primary" class="ml-btn ml-btn-sm" type="button" [disabled]="disabled" (click)="submitFrom(scanBox)">
         Registrar
       </button>
     </div>

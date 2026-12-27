@@ -33,15 +33,16 @@
     </mat-card-header>
     <mat-card-content>
       <div class="issue-column">
-        <article
-          class="issue-column__item"
-          *ngFor="let bucket of issueBreakdown"
-          [style.--issue-card-color]="bucket.color"
-          [style.--issue-card-fill]="bucket.fill"
-        >
-          <div class="issue-column__label">{{ bucket.label }}</div>
-          <div class="issue-column__value">{{ issueTotals()[bucket.reason] ?? 0 }}</div>
-        </article>
+        @for (bucket of issueBreakdown; track bucket) {
+          <article
+            class="issue-column__item"
+            [style.--issue-card-color]="bucket.color"
+            [style.--issue-card-fill]="bucket.fill"
+            >
+            <div class="issue-column__label">{{ bucket.label }}</div>
+            <div class="issue-column__value">{{ issueTotals()[bucket.reason] }}</div>
+          </article>
+        }
       </div>
     </mat-card-content>
   </mat-card>

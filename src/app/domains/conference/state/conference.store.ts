@@ -5,16 +5,21 @@ import {
   IssueReason,
   OfficialEntry
 } from '../models/official-entry.model';
+import { SessionResponse, toIssueReason } from '../models/session.model';
 
 export interface ConferenceState {
   officialList: OfficialEntry[];
   scannedList: string[];
+  sessionId: string | null;
+  finalizedAt: string | null;
 }
+
+const EMPTY_STATE: ConferenceState = { officialList: [], scannedList: [], sessionId: null, finalizedAt: null };
 
 @Injectable({ providedIn: 'root' })
 export class ConferenceStore {
   private readonly categoryService = inject(CategoryService);
-  private readonly _state = signal<ConferenceState>({ officialList: [], scannedList: [] });
+  private readonly _state = signal<ConferenceState>(EMPTY_STATE);
   readonly state: Signal<ConferenceState> = this._state;
 
   // Derived totals help dashboards and cards consume aggregate information without repeating logic.
@@ -77,6 +82,26 @@ export class ConferenceStore {
     return totals;
   });
 
+  readonly isOpen = computed(() => this._state().sessionId !== null && this._state().finalizedAt === null);
+
+  // Substitui o estado pelo que o backend salvou, mantendo a ordem em que os códigos foram bipados.
+  applySession(session: SessionResponse) {
+    const saved = [
+      ...session.items.filter((item) => item.state === 'CONFIRMED').map((item) => item.packageId),
+      ...session.extras
+    ];
+    const savedSet = new Set(saved);
+    const known = this._state().scannedList.filter((id) => savedSet.has(id));
+    const knownSet = new Set(known);
+
+    this._state.set({
+      sessionId: session.sessionId,
+      finalizedAt: session.finalizedAt,
+      officialList: session.items.map((item) => ({ id: item.packageId, issue: toIssueReason(item.issueCategory) })),
+      scannedList: [...known, ...saved.filter((id) => !knownSet.has(id))]
+    });
+  }
+
   // Sobrescreve a lista oficial com os IDs importados.
   setOfficial(list: OfficialEntry[]) {
     this._state.set({ ...this._state(), officialList: list });
@@ -95,6 +120,6 @@ export class ConferenceStore {
 
   // Utilitário para testes e UI limparem as listas ao reiniciar a conferência.
   reset() {
-    this._state.set({ officialList: [], scannedList: [] });
+    this._state.set(EMPTY_STATE);
   }
 }

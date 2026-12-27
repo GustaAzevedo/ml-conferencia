@@ -1,11 +1,12 @@
 <div class="status-card-grid">
-  <mat-card
-    appearance="outlined"
-    class="status-card"
-    *ngFor="let metric of metrics"
-    [attr.data-status]="metric.status"
-  >
-    <mat-card-subtitle>{{ metric.label }}</mat-card-subtitle>
-    <mat-card-title>{{ metric.value }}</mat-card-title>
-  </mat-card>
+  @for (metric of metrics; track metric.status) {
+    <mat-card
+      appearance="outlined"
+      class="status-card"
+      [attr.data-status]="metric.status"
+      >
+      <mat-card-subtitle>{{ metric.label }}</mat-card-subtitle>
+      <mat-card-title>{{ metric.value }}</mat-card-title>
+    </mat-card>
+  }
 </div>

@@ -19,4 +19,15 @@ describe('ExcelService (placeholder)', () => {
     const res = await service.parseWorkbook(file);
     expect(Array.isArray(res)).toBeTrue();
   });
+
+  it('lê a planilha de exemplo oferecida na tela', async () => {
+    const csv = '\ufeffID;Observação;Motivo\n1001;;Produto danificado\n1002;;Destinatário ausente\nabc;;\n1004;;\n';
+    const entries = await service.parseWorkbook(new File([csv], 'lista-exemplo.csv'));
+
+    expect(entries).toEqual([
+      { id: '1001', issue: 'produto-danificado' },
+      { id: '1002', issue: 'destinatario-ausente' },
+      { id: '1004', issue: 'nao-classificado' }
+    ]);
+  });
 });

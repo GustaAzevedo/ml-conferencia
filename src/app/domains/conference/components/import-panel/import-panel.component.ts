@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,9 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatChipsModule } from '@angular/material/chips';
 
 @Component({
-  standalone: true,
-  imports: [
-    CommonModule,
+    imports: [
     MatCardModule,
     MatButtonModule,
     MatIconModule,
@@ -19,10 +17,10 @@ import { MatChipsModule } from '@angular/material/chips';
     MatFormFieldModule,
     MatInputModule,
     MatChipsModule
-  ],
-  selector: 'app-import-panel',
-  templateUrl: './import-panel.component.html',
-  styleUrls: ['./import-panel.component.scss']
+],
+    selector: 'app-import-panel',
+    templateUrl: './import-panel.component.html',
+    styleUrls: ['./import-panel.component.scss']
 })
 export class ImportPanelComponent {
   // Estados de carregamento e erro são informados pelo container para feedback ao operador.

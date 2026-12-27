@@ -42,3 +42,11 @@
   flex-direction: column;
   gap: var(--ml-space-xl, 2rem);
 }
+
+.app-shell__alert {
+	margin: 0 0 1rem;
+	padding: 0.75rem 1rem;
+	border-radius: 8px;
+	background: var(--ml-color-danger-soft);
+	color: var(--ml-color-danger);
+}

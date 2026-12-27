@@ -1,7 +1,7 @@
 # Arquitetura e Fluxos
 
 ## Visão Geral
-- **Framework:** Angular 17 com componentes standalone, Signals e RxJS.
+- **Framework:** Angular 21 com componentes standalone, Signals e RxJS.
 - **Shell:** `AppComponent` mantém apenas a navegação e um `<router-outlet>`, deixando as páginas carregarem sob demanda.
 - **Domínios:** `dashboard` entrega indicadores globais e `conference` concentra a operação (importação + scanner).
 - **Serviços centrais:**

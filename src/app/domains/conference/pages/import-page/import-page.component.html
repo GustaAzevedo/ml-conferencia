@@ -5,6 +5,9 @@
       [errorMessage]="errorMessage()"
       (fileSelected)="handleFileSelected($event)"
     ></app-import-panel>
+    @if (notice()) {
+      <p class="import-page__notice" role="status">{{ notice() }}</p>
+    }
   </div>
 
   <div class="import-page__row import-page__row--status">
@@ -15,25 +18,26 @@
     ></app-status-cards>
   </div>
 
-  <mat-card appearance="outlined" class="import-page__table ml-card-lg ml-card-full" *ngIf="officialRows().length; else emptyState">
-    <mat-card-header>
-      <mat-card-title>Prévia da lista oficial</mat-card-title>
-      <mat-card-subtitle>{{ officialRows().length }} registros</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
-      <app-grid-table
-        [columns]="gridColumns"
-        [rows]="officialRows()"
-        [rowClassFn]="rowClassByStatus"
-      ></app-grid-table>
-    </mat-card-content>
-  </mat-card>
-
-  <ng-template #emptyState>
+  @if (officialRows().length) {
+    <mat-card appearance="outlined" class="import-page__table ml-card-lg ml-card-full">
+      <mat-card-header>
+        <mat-card-title>Prévia da lista oficial</mat-card-title>
+        <mat-card-subtitle>{{ officialRows().length }} registros</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <app-grid-table
+          [columns]="gridColumns"
+          [rows]="officialRows()"
+          [rowClassFn]="rowClassByStatus"
+        ></app-grid-table>
+      </mat-card-content>
+    </mat-card>
+  } @else {
     <mat-card appearance="outlined" class="import-page__table import-page__table--empty ml-card-lg ml-card-full">
       <mat-card-content>
         <p class="mat-body-medium">Nenhum arquivo importado ainda. Utilize o painel acima para iniciar.</p>
       </mat-card-content>
     </mat-card>
-  </ng-template>
+  }
+
 </section>

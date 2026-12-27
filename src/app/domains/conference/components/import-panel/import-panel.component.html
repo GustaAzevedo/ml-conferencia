@@ -9,8 +9,10 @@
       <mat-form-field appearance="outline" class="import-panel__field ml-input-lg">
         <mat-label>Arquivo selecionado</mat-label>
         <input matInput [value]="lastFileName || 'Nenhum arquivo escolhido'" readonly required />
-        <mat-hint>Processamento local — nada é enviado ao servidor.</mat-hint>
-        <mat-error *ngIf="showValidationError">Selecione um arquivo antes de importar.</mat-error>
+        <mat-hint>O arquivo é lido no navegador. Só os IDs e os motivos são salvos.</mat-hint>
+        @if (showValidationError) {
+          <mat-error>Selecione um arquivo antes de importar.</mat-error>
+        }
       </mat-form-field>
 
       <button
@@ -20,7 +22,7 @@
         type="button"
         [disabled]="isLoading"
         (click)="fileInput.click()"
-      >
+        >
         <mat-icon>upload_file</mat-icon>
         Escolher arquivo
       </button>
@@ -32,38 +34,43 @@
       accept=".csv,.xlsx,.xls"
       hidden
       (change)="handleFileChange($event)"
-    />
+      />
 
-    <mat-progress-bar *ngIf="isLoading" mode="indeterminate"></mat-progress-bar>
+      @if (isLoading) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      }
 
-    <mat-chip-set *ngIf="errorMessage" class="import-panel__error">
-      <mat-chip color="warn" selected>
-        <mat-icon>error</mat-icon>
-        {{ errorMessage }}
-      </mat-chip>
-    </mat-chip-set>
-  </mat-card-content>
+      @if (errorMessage) {
+        <mat-chip-set class="import-panel__error">
+          <mat-chip color="warn" selected>
+            <mat-icon>error</mat-icon>
+            {{ errorMessage }}
+          </mat-chip>
+        </mat-chip-set>
+      }
+    </mat-card-content>
 
-  <mat-card-actions class="ml-panel__actions">
-    <button
-      mat-stroked-button
-      type="button"
-      class="ml-btn ml-btn-sm"
-      (click)="clearSelection()"
-      [disabled]="!lastFileName || isLoading"
-    >
-      Limpar seleção
-    </button>
-    <button
-      mat-flat-button
-      color="primary"
-      type="button"
-      class="ml-btn ml-btn-sm"
-      (click)="confirmImport()"
-      [disabled]="isLoading"
-    >
-      Importar lista
-      <mat-icon>arrow_forward</mat-icon>
-    </button>
-  </mat-card-actions>
-</mat-card>
+    <mat-card-actions class="ml-panel__actions">
+    <a mat-button class="ml-btn ml-btn-sm" href="assets/lista-exemplo.csv" download>Baixar exemplo</a>
+      <button
+        mat-stroked-button
+        type="button"
+        class="ml-btn ml-btn-sm"
+        (click)="clearSelection()"
+        [disabled]="!lastFileName || isLoading"
+        >
+        Limpar seleção
+      </button>
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        class="ml-btn ml-btn-sm"
+        (click)="confirmImport()"
+        [disabled]="isLoading"
+        >
+        Importar lista
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </mat-card-actions>
+  </mat-card>

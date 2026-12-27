@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, computed, inject } from '@angular/core';
 import { StatusCardsComponent } from '../../conference/components/status-cards/status-cards.component';
 import { ConferenceStore } from '../../conference/state/conference.store';
@@ -7,11 +7,10 @@ import { MatCardModule } from '@angular/material/card';
 import { MatListModule } from '@angular/material/list';
 
 @Component({
-  standalone: true,
-  selector: 'app-dashboard-page',
-  imports: [CommonModule, StatusCardsComponent, MatCardModule, MatListModule],
-  templateUrl: './dashboard-page.component.html',
-  styleUrls: ['./dashboard-page.component.scss']
+    selector: 'app-dashboard-page',
+    imports: [StatusCardsComponent, MatCardModule, MatListModule],
+    templateUrl: './dashboard-page.component.html',
+    styleUrls: ['./dashboard-page.component.scss']
 })
 export class DashboardPageComponent {
   private readonly store = inject(ConferenceStore);
