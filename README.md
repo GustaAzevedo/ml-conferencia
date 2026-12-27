@@ -1,105 +1,57 @@
-# Sistema de Conferência de Pacotes (MVP)
+# Package Checking (frontend)
 
-## Visão Geral
+Angular app that replaces paper checklists when checking packages in a logistics operation. Import the expected list, scan the barcodes, and see right away what matches, what is missing and what is extra.
 
-Este projeto é uma Prova de Conceito (POC) desenvolvida em Angular para digitalizar o processo de conferência de pacotes em uma operação logística vinculada ao Mercado Livre, substituindo a conferência manual em papel por uma solução reativa, auditável e com rastreabilidade.
+> **Status: proof of concept.** State lives in memory and is lost on refresh. The app isn't connected to the [backend](https://github.com/GustaAzevedo/MLConf-Back) yet. The interface is in Portuguese.
 
-O sistema permite:
+## Features
 
-- Importar listas de pacotes vindas do Mercado Livre (CSV/Excel ou texto).
-- Ler códigos de barras via scanner.
-- Comparar a lista oficial com o que foi bipado.
-- Classificar automaticamente pacotes em categorias (OK, faltantes, excedentes).
+- Import the expected list from a spreadsheet, with the issue reason for each package
+- Register scanned codes, ignoring duplicates
+- Classify packages as matched, missing or extra in real time
+- Dashboard with totals and a breakdown by issue reason
 
-Esta POC é a base para evolução futura, mantendo uma arquitetura escalável e organizada por domínios.
+## Architecture
 
----
+Events and state are kept apart:
 
-## Objetivo do MVP
+```
+scan         →  RxJS stream         →  Signals store  →  UI
+spreadsheet  →  parse and validate  →  Signals store  →  UI
+```
 
-- Garantir conferência digital com rastreabilidade.
-- Substituir ticagem manual em papel.
-- Reduzir divergências, perdas e suspeitas de fraude.
-- Prover um estado reativo e atualizado em tempo real da conferência.
+- **RxJS for events:** every scan goes through a single stream, whatever the input.
+- **Signals for state:** the store keeps two lists, and everything else (totals, tables, breakdowns) is derived with `computed`, so the numbers can't drift apart.
+- **Organized by domain,** with standalone components and lazy-loaded routes.
 
-### Funcionalidades principais
+| Route | Purpose |
+|---|---|
+| `/` | Dashboard with totals |
+| `/importacao` | Import the expected list |
+| `/scanner` | Register scans and follow the result |
 
-- Importar lista oficial de IDs (planilha ou texto colado).
-- Bipar códigos de barras via leitor USB (como entrada de teclado).
-- Comparar lista oficial x lista bipada.
-- Classificar pacotes em:
-  - OK
-  - Faltantes
-  - Excedentes
-- Exibir resultados em tempo real.
+More detail in [docs/architecture.md](docs/architecture.md) (in Portuguese).
 
-*(Versões futuras: controle de devoluções, motivos, inventário, histórico e dashboards.)*
+## Stack
 
----
+Angular 17, TypeScript, RxJS, Signals, Angular Material, AG Grid, SheetJS, Jasmine and Karma
 
-## Arquitetura da Aplicação
-
-A aplicação utiliza uma Arquitetura Híbrida moderna em Angular, combinando:
-
-- RxJS para tratar fluxos de eventos contínuos (scanner, importação).
-- Angular Signals para armazenar o estado final derivado e expor para a UI.
-- Organização por domínio para isolar regras de negócio (Conference, Returns, Inventory, etc.).
-- Standalone Components sem uso obrigatório de NgModules e rotas lazy com `loadComponent`.
-
-O shell (`AppComponent`) rende a navegação principal e um `<router-outlet>`, enquanto cada rota principal carrega seu container sob demanda:
-
-| Rota | Componente | Responsabilidade |
-| --- | --- | --- |
-| `/` | `DashboardPageComponent` | KPIs resumidos e atalhos para as etapas operacionais. |
-| `/importacao` | `ImportPageComponent` | Importa planilhas CSV/XLSX e publica a lista oficial. |
-| `/scanner` | `ScannerPageComponent` | Concentra as leituras do scanner/manual e atualiza o estado em tempo real. |
-
-Todos os containers consomem o mesmo `ConferenceStore`, que expõe `totals`, `officialRows` e `scannedRows`, e emitem efeitos via `ConferenceStream`.
-
-Em resumo:
-
-- Eventos (scanner, Excel) entram como Observables.
-- São processados em pipelines RxJS (ConferenceStream).
-- O resultado é armazenado em Signals (ConferenceStore).
-- A UI consome Signals, sem lidar diretamente com Observables.
-
----
-
-## Estrutura de Diretórios
+## Run locally
 
 ```bash
-src/app/
-├── app.routes.ts            # Rotas lazy para dashboard/importação/scanner
-├── core/
-│   ├── models/                 # Tipos e entidades de domínio
-│   ├── services/               # Serviços técnicos e utilitários
-│   │   ├── excel.service.ts         # Importa planilhas -> stream de IDs
-│   │   ├── scanner.service.ts       # Captura bipagens -> stream de IDs
-│   │   └── storage.service.ts       # Persistência local (futuro)
-│   └── utils/                  # Funções auxiliares (parsers, etc.)
-│
-├── domains/
-│   ├── dashboard/
-│   │   └── pages/
-│   │       └── dashboard-page.component.*
-│   └── conference/
-│       ├── streams/            # Pipelines RxJS (lógica reativa)
-│       │   └── conference.stream.ts
-│       ├── state/              # Store reativo com Signals
-│       │   └── conference.store.ts
-│       ├── pages/              # Containers principais de tela
-│       │   ├── conference-page/
-│       │   ├── import-page/
-│       │   └── scanner-page/
-│       └── components/         # Componentes de UI do domínio
-│           ├── import-panel/
-│           ├── scan-input/
-│           ├── result-panel/
-│           └── status-cards/
-│
-└── shared/
-    └── components/             # Componentes genéricos reutilizáveis
-
-docs/
-└── architecture.md            # Visão arquitetural detalhada
+npm ci
+npm start
 ```
+
+Open `http://localhost:4200`.
+
+## Tests
+
+```bash
+npm test
+```
+
+## Next steps
+
+- Connect to the backend and persist sessions
+- Session history and returns
