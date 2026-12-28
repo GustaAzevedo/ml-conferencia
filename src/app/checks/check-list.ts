@@ -15,12 +15,12 @@ import { Checks, Summary } from './checks';
   template: `
     <ml-shell class="with-tools">
       <header class="head"><h1>{{ t().list.title }}</h1>
-        @if (manager()) { <a class="btn" routerLink="/checks/new"><ui-icon name="plus" />{{ t().list.new }}</a> }</header>
+        @if (manager() && all()?.length !== 0) { <a class="btn" routerLink="/checks/new"><ui-icon name="plus" />{{ t().list.new }}</a> }</header>
       @if (problem()) { <p class="alert" role="alert"><ui-icon name="warning" />{{ problem() }}</p> }
       @if (all(); as checks) {
         @if (!checks.length) {
           <div class="card empty"><ui-icon name="box" /><h2>{{ t().list.none }}</h2><p class="quiet">{{ manager() ? t().list.noneManager : t().list.noneOperator }}</p>
-            @if (manager()) { <a class="btn soft" routerLink="/checks/new">{{ t().list.new }}</a> }</div>
+            @if (manager()) { <a class="btn large" routerLink="/checks/new"><ui-icon name="plus" />{{ t().list.new }}</a> }</div>
         } @else {
           <section aria-labelledby="open-title">
             <h2 id="open-title">{{ t().list.open }}</h2>
