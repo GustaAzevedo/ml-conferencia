@@ -1,7 +1,12 @@
-import { provideZoneChangeDetection } from "@angular/core";
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { AppComponent } from './app/app.component';
+import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import { App, routes } from './app/app';
+import { csrfReady } from './app/shared/csrf';
 
-bootstrapApplication(AppComponent, {...appConfig, providers: [provideZoneChangeDetection(), ...appConfig.providers]})
-  .catch((err) => console.error(err));
+bootstrapApplication(App, {
+  providers: [
+    provideHttpClient(withInterceptors([csrfReady])),
+    provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
+  ],
+}).catch((error) => console.error(error));

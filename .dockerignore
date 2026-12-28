@@ -1,5 +1,6 @@
 node_modules
 dist
 .angular
+e2e
 .git
-coverage
+docs

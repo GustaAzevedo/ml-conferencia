@@ -1,0 +1,34 @@
+/* MLConf's own colors: the yellow of the shipping label and the ink printed on it. Same names as in the Figma file. */
+:root {
+  --page: light-dark(#f7f5ef, #12110d);
+  --surface: light-dark(#fff, #1d1b16);
+  --raised: light-dark(#fff, #38342a);
+  --sunken: light-dark(#eeebe1, #2a2720);
+  --field: light-dark(#fff, #171510);
+  --line: light-dark(#e3dfd2, #38342a);
+  --line-strong: light-dark(#857f70, #8c8574);
+  --text: light-dark(#1c1a16, #f5f1e6);
+  --quiet: light-dark(#635e51, #b8b09d);
+  --accent: light-dark(#1c1a16, #ffcf33);
+  --accent-hover: light-dark(#3a362d, #ffdc66);
+  --on-accent: light-dark(#fff, #1c1a16);
+  --accent-soft: light-dark(#fff0bf, #423612);
+  --on-accent-soft: light-dark(#1c1a16, #ffe9a6);
+  --focus: light-dark(#8a6400, #ffcf33);
+  --danger: light-dark(#c01028, #ff8d97);
+  --on-danger: light-dark(#fff, #33060c);
+  --danger-soft: light-dark(#fde7e9, #451820);
+  --on-danger-soft: light-dark(#8c0c1e, #ffc9ce);
+  --good: light-dark(#17713a, #74d997);
+  --good-soft: light-dark(#dff3e5, #163a24);
+  --label: #ffcf33; --ink: #1c1a16;
+}
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0 }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 84px; padding: 20px 0 }
+.head h1 { margin-right: auto; font-size: var(--text-xl); line-height: 1.33 }
+
+/* How much is done, always next to the same thing in numbers. */
+.bar { height: 12px; border-radius: 999px; background: var(--sunken); overflow: hidden }
+.bar > i { display: block; height: 100%; border-radius: inherit; background: var(--label); transition: width var(--base) var(--ease) }
+.bar.full > i { background: var(--good) }
