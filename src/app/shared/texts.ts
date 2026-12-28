@@ -79,7 +79,7 @@ const PT: Texts = {
   new: {
     title: 'Nova conferência', drop: 'Solte a planilha aqui', or: 'Excel ou CSV, com até 10.000 pacotes', choose: 'Escolher arquivo', change: 'Escolher outro arquivo',
     format: 'Como o arquivo deve ser', formatAbout: 'A primeira linha tem os títulos. O código fica na coluna A e o motivo, se houver, na coluna C.', sample: 'Baixar um exemplo',
-    code: 'Código', note: 'Observação', reason: 'Motivo', found: (n) => (n === '1' ? '1 pacote encontrado' : `${n} pacotes encontrados`), line: 'Linha', first: (n) => `As primeiras ${n} linhas`,
+    code: 'Código', note: 'Nota', reason: 'Motivo', found: (n) => (n === '1' ? '1 pacote encontrado' : `${n} pacotes encontrados`), line: 'Linha', first: (n) => `As primeiras ${n} linhas`,
     ignored: (lines) => `${lines.includes(',') ? 'Linhas ignoradas' : 'Linha ignorada'}: ${lines}. O código não é um número.`, repeated: (n) => (n === '1' ? 'Um código repetido contou uma vez só.' : `${n} códigos repetidos contaram uma vez só.`),
     start: (n) => `Começar com ${n} ${n === '1' ? 'pacote' : 'pacotes'}`, empty: 'Nenhum pacote encontrado. Confira se os códigos estão na coluna A, a partir da segunda linha.',
     unreadable: 'Não deu para ler este arquivo. Salve de novo como .xlsx ou .csv.', tooMany: 'A lista tem mais de 10.000 pacotes. Divida em duas.', tooLong: 'Um dos códigos tem mais de 80 dígitos. Confira a coluna A.',

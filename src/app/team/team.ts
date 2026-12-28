@@ -58,7 +58,8 @@ import { Shell } from '../shared/shell';
     .head .btn { display: none }
     section { align-self: stretch; padding: 24px }
     h2 { margin-bottom: 12px }
-    ml-shell > .alert { margin-bottom: 16px }
+    .alert { margin-bottom: 16px }
+    form .alert { margin-bottom: 0 }
     .wrong { color: var(--danger); font-weight: 600 }
     .wrong:empty { display: none }
     form .said { margin: 0 }

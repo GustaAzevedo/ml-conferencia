@@ -190,6 +190,12 @@ const REFUSAL = 1500;
       .word ui-icon { width: 24px; height: 24px }
       ml-bars { height: 48px; padding: 0 16px 16px }
       .side ul { max-height: 420px; padding: 0 16px 16px }
+    }
+    @media (max-width: 359px) {
+      .strip { grid-template-columns: 1fr auto }
+      .strip p:first-of-type { grid-column: 1 / -1 }
+      .strip p:nth-of-type(2) { justify-self: start }
+      .strip .bar { grid-row: 3 }
     }`,
 })
 export class CheckScreen {
@@ -305,9 +311,10 @@ export class CheckScreen {
   }
 
   private answer(entry: Entry) {
-    this.invalid.set(false);
     this.sound(entry.result);
     if (entry.result !== 'EXTRA' && entry.result !== 'FAILED') return;
+    // Only a refusal takes the place of a warning that was not read yet.
+    this.invalid.set(false);
     this.refusal.set(entry);
     setTimeout(() => this.refusal.update((one) => (one === entry ? null : one)), REFUSAL);
   }

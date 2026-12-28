@@ -125,7 +125,7 @@ export class NewCheck {
   }
 
   protected async choose(file?: File) {
-    if (!file) return;
+    if (!file || this.busy()) return;
     this.busy.set(true);
     this.problem.set('');
     this.list.set(null);

@@ -27,6 +27,33 @@ jobs:
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
 
+  flows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          path: screens
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: GustaAzevedo/MLConf-Back
+          path: api
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: screens/package-lock.json
+      - name: Start the whole system with these screens
+        run: MLCONF_FRONTEND=../screens MLCONF_NO_BROWSER=1 sh start.sh
+        working-directory: api
+      - run: npm ci
+        working-directory: screens
+      - name: Whole flows in Chrome
+        run: |
+          export MLCONF_MANAGER_PASSWORD="$(sed -n 's/^MLCONF_MANAGER_PASSWORD=//p' ../api/.env)"
+          npm run e2e
+        working-directory: screens
+
   security:
     runs-on: ubuntu-latest
     timeout-minutes: 10
