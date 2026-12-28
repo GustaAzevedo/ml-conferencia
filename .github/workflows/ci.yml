@@ -44,6 +44,11 @@ jobs:
           cache: npm
           cache-dependency-path: screens/package-lock.json
       - name: Start the whole system with these screens
+        env:
+          # Kept in the settings of the repository. Dependabot and forks have none, and get random values.
+          MLCONF_DB_PASSWORD: ${{ secrets.MLCONF_DB_PASSWORD }}
+          MLCONF_APP_DB_PASSWORD: ${{ secrets.MLCONF_APP_DB_PASSWORD }}
+          MLCONF_MANAGER_PASSWORD: ${{ secrets.MLCONF_MANAGER_PASSWORD }}
         run: MLCONF_FRONTEND=../screens MLCONF_NO_BROWSER=1 sh start.sh
         working-directory: api
       - run: npm ci
