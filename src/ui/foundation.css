@@ -100,3 +100,14 @@ select.input { appearance: none; padding-right: 40px; background-image: linear-g
 
 @media (pointer: coarse) { .segmented { gap: 0; padding: 0 } .segmented button { min-height: var(--control); border-radius: var(--radius) } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+
+main:focus { outline: 0 }
+
+/* High contrast drops backgrounds and shadows, so what they say needs another way. */
+@media (forced-colors: active) {
+  .input:focus { outline: 2px solid Highlight }
+  .choice, .card { border: 1px solid }
+  [aria-pressed=true], [aria-selected=true] button { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important }
+  .switch { border: 1px solid }
+  .switch::after { background: ButtonText }
+}

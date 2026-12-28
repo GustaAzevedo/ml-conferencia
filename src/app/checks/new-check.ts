@@ -1,6 +1,7 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { focusLater } from '../../ui/focus';
 import { Icon } from '../../ui/icon';
 import { t } from '../shared/language';
 import { problemText } from '../shared/problem';
@@ -18,11 +19,12 @@ const SHOWN = 8;
     <ml-shell>
       <header class="head"><a class="icon-btn" routerLink="/" [attr.aria-label]="t().back"><ui-icon name="chevronLeft" /></a><h1>{{ t().new.title }}</h1></header>
       <input #file class="sr" type="file" tabindex="-1" aria-hidden="true" accept=".xlsx,.xls,.csv" (change)="choose(file.files?.[0]); file.value = ''">
+      <p class="sr" role="status">{{ list() ? t().new.found(count(list()!.packages.length)) : '' }}</p>
       <div class="page">
         <section class="card main">
           @if (problem()) { <p class="alert" role="alert"><ui-icon name="warning" />{{ problem() }}</p> }
           @if (list(); as read) {
-            <div class="file"><ui-icon name="sheet" /><p><strong>{{ name() }}</strong><br><span class="quiet small" role="status">{{ t().new.found(count(read.packages.length)) }}</span></p>
+            <div class="file"><ui-icon name="sheet" /><p><strong>{{ name() }}</strong><br><span class="quiet small">{{ t().new.found(count(read.packages.length)) }}</span></p>
               <button type="button" class="btn soft" (click)="file.click()">{{ t().new.change }}</button></div>
             <ul class="reasons">
               @for (one of byReason(); track one.reason) { <li><span class="big num">{{ count(one.total) }}</span><span class="quiet small">{{ t().reasons[one.reason] }}</span></li> }
@@ -60,8 +62,8 @@ const SHOWN = 8;
     .head .icon-btn { margin-left: -12px }
     .page { display: grid; grid-template-columns: minmax(0, 1fr) 376px; gap: 24px; align-items: start; flex: 1 }
     .main { display: grid; gap: 24px; padding: 24px; min-height: 100% }
-    .drop { display: grid; place-content: center; justify-items: center; gap: 8px; min-height: 400px; padding: 32px 16px; border: 2px dashed #a57b00; border-radius: var(--radius); background: var(--label); color: var(--ink); text-align: center; transition: background-color var(--fast) }
-    .drop.over { background: #ffe07a }
+    .drop { display: grid; place-content: center; justify-items: center; gap: 8px; min-height: 400px; padding: 32px 16px; border: 2px dashed #a57b00; border-radius: var(--radius); background: var(--accent-soft); color: var(--on-accent-soft); text-align: center; transition: background-color var(--fast) }
+    .drop.over { background: var(--label); color: var(--ink) }
     .drop .mark { display: grid; place-content: center; width: 72px; height: 72px; margin-bottom: 8px; border-radius: var(--radius-lg); background: var(--ink); color: var(--label) }
     .drop h2 { font-size: var(--text-xl) }
     .drop .btn { margin-top: 16px; background: var(--ink); color: #fff }
@@ -94,6 +96,7 @@ export class NewCheck {
   private readonly api = inject(Checks);
   private readonly router = inject(Router);
   protected readonly file = viewChild.required<ElementRef<HTMLInputElement>>('file');
+  private readonly later = focusLater();
   protected readonly t = t;
   protected readonly count = count;
   protected readonly over = signal(false);
@@ -132,6 +135,7 @@ export class NewCheck {
       this.problem.set(t().new.unreadable);
     } finally {
       this.busy.set(false);
+      this.later(this.list() ? '.start' : '.drop .btn');
     }
   }
 

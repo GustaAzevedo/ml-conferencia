@@ -39,7 +39,7 @@ test('a manager imports a list and scans without touching the mouse', async ({ p
   await page.locator('input[type=file]').setInputFiles({
     name: 'list.csv', mimeType: 'text/csv', buffer: Buffer.from('ID;;Reason\n1001;;Damaged product\n1002;;\n1003;;\nabc;;\n1002;;\n'),
   });
-  await expect(page.getByText('Left out because the code is not a number: line 5')).toBeVisible();
+  await expect(page.getByText('Lines skipped because the code is not a number: 5')).toBeVisible();
   await expect(page.getByText('One repeated code was counted once.')).toBeVisible();
   await page.getByRole('button', { name: 'Start with 3 packages' }).click();
 
@@ -63,7 +63,7 @@ test('the check survives a reload', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Checks' })).toBeVisible();
   await page.goto(address);
   await expect(page.getByLabel('1 of 3 matched')).toBeVisible();
-  await page.getByRole('button', { name: 'Missing 2' }).click();
+  await page.getByRole('button', { name: 'To scan 2' }).click();
   await expect(page.getByText('1003')).toBeVisible();
 });
 
@@ -85,7 +85,7 @@ test('an operator scans, but does not finish checks or manage the team', async (
   await signIn(page, 'manager', password);
   await page.getByRole('link', { name: 'Team' }).click();
   await page.getByLabel('Username').fill(operator.username);
-  await page.getByLabel('First password').fill(operator.password);
+  await page.getByLabel('Password').fill(operator.password);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText(`${operator.username} can sign in now`)).toBeVisible();
 

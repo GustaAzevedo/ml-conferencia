@@ -1,6 +1,7 @@
 import { Component, DOCUMENT, effect, inject } from '@angular/core';
 import { RouterOutlet, Routes } from '@angular/router';
 import { only } from './account/session';
+import { followPages } from '../ui/focus';
 import { locale, t } from './shared/language';
 import { Texts } from './shared/texts';
 
@@ -18,6 +19,7 @@ export const routes: Routes = [
 @Component({ selector: 'ml-root', imports: [RouterOutlet], template: '<router-outlet />' })
 export class App {
   constructor() {
+    followPages();
     const page = inject(DOCUMENT).documentElement;
     // Screen readers choose the voice by this.
     effect(() => { page.lang = locale(); });

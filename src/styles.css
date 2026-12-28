@@ -25,7 +25,7 @@
 }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0 }
-.head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 84px; padding: 20px 0 }
+.head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 84px; padding: 20px 0 }
 .head h1 { margin-right: auto; font-size: var(--text-xl); line-height: 1.33 }
 
 /* How much is done, always next to the same thing in numbers. */

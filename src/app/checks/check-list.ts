@@ -31,7 +31,7 @@ import { Checks, Summary } from './checks';
                   @if (one.totals.expected) {
                     <span class="big num">{{ count(one.totals.confirmed) }} <small>{{ t().list.of('', count(one.totals.expected)) }}</small></span>
                     <span class="bar" [class.full]="one.totals.confirmed === one.totals.expected"><i [style.width.%]="(one.totals.confirmed / one.totals.expected) * 100"></i></span>
-                    <span class="notes"><span>{{ t().list.missing(count(one.totals.expected - one.totals.confirmed)) }}</span>@if (one.totals.extras) { <span class="bad">{{ t().list.extras(count(one.totals.extras)) }}</span> }
+                    <span class="notes"><span>{{ t().list.toScan(count(one.totals.expected - one.totals.confirmed)) }}</span>@if (one.totals.extras) { <span class="bad">{{ t().list.extras(count(one.totals.extras)) }}</span> }
                       <strong>{{ t().list.continue }}<ui-icon name="chevronRight" /></strong></span>
                   } @else { <span class="quiet">{{ t().list.noList }}</span> }
                 </a></li>
@@ -61,7 +61,7 @@ import { Checks, Summary } from './checks';
   styles: `
     section { margin-bottom: 32px }
     h2 { margin-bottom: 12px }
-    .open { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px }
+    .open { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px }
     .open .bone { height: 200px; border-radius: var(--radius-lg) }
     .open a { display: grid; gap: 12px; height: 100%; padding: 24px; text-decoration: none; transition: box-shadow var(--fast), translate var(--fast) }
     .open a:hover { box-shadow: var(--shadow-2); translate: 0 -2px }

@@ -1,5 +1,6 @@
 import { Component, computed, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { focusLater } from '../../ui/focus';
 import { Icon, IconName } from '../../ui/icon';
 import { Panel } from '../../ui/panel';
 import { Session } from '../account/session';
@@ -16,6 +17,8 @@ const ICONS: Record<Entry['result'], IconName> = { SENDING: 'clock', CONFIRMED: 
 const TABS = ['recent', 'remaining', 'extras'] as const;
 const LISTED = 200;
 const SILENT = 'mlconf.silent';
+/** Milliseconds a refusal keeps the big label. */
+const REFUSAL = 1500;
 
 /** Made for someone with a scanner in one hand and a package in the other, looking from a distance. */
 @Component({
@@ -24,9 +27,10 @@ const SILENT = 'mlconf.silent';
   providers: [CurrentCheck],
   template: `
     <ml-shell>
+      <p class="sr" role="status">{{ note() }}</p>
       @if (current.check(); as check) {
         <header class="head"><a class="icon-btn" routerLink="/" [attr.aria-label]="t().back"><ui-icon name="chevronLeft" /></a>
-          <h1>{{ moment(check.createdAt) }}</h1>
+          <h1 tabindex="-1">{{ moment(check.createdAt) }}</h1>
           @if (open()) {
             <button type="button" class="icon-btn" [attr.aria-label]="silent() ? t().check.unmute : t().check.mute" [title]="silent() ? t().check.unmute : t().check.mute" (click)="toggleSound()"><ui-icon [name]="silent() ? 'silent' : 'sound'" /></button>
             @if (session.me()?.role === 'MANAGER') { <button type="button" class="btn soft" (click)="finishing.set(true)">{{ t().check.finish }}</button> }
@@ -34,12 +38,12 @@ const SILENT = 'mlconf.silent';
         </header>
         @if (problem()) { <p class="alert" role="alert"><ui-icon name="warning" />{{ problem() }}</p> }
 
-        <section class="card strip" [attr.aria-label]="t().check.progress(count(totals().confirmed), count(totals().expected))">
+        @if (open()) { <section class="card strip" [attr.aria-label]="t().check.progress(count(totals().confirmed), count(totals().expected))">
           <p class="num"><strong>{{ count(totals().confirmed) }}</strong>&ngsp;<span class="quiet">{{ t().list.of('', count(totals().expected)).trim() }} {{ t().list.matched }}</span></p>
           <div class="bar" [class.full]="!current.remaining().length"><i [style.width.%]="totals().expected ? (totals().confirmed / totals().expected) * 100 : 0"></i></div>
-          <p class="num"><strong>{{ count(current.remaining().length) }}</strong>&ngsp;<span class="quiet">{{ t().check.remaining.toLowerCase() }}</span></p>
+          <p class="num"><strong>{{ count(current.remaining().length) }}</strong>&ngsp;<span class="quiet">{{ t().check.toScan.toLowerCase() }}</span></p>
           <p class="num" [class.bad]="totals().extras"><strong>{{ count(totals().extras) }}</strong>&ngsp;<span class="quiet">{{ t().check.extras.toLowerCase() }}</span></p>
-        </section>
+        </section> }
 
         <div class="desk">
           @if (open()) {
@@ -57,7 +61,7 @@ const SILENT = 'mlconf.silent';
                   <p class="word"><span><ui-icon [name]="icons[one.result]" /></span>{{ one.result === 'SENDING' ? t().check.sending : t().check.results[one.result] }}</p>
                   <p class="code num" [class.long]="one.code.length > 9" [class.longer]="one.code.length > 16">{{ one.code }}</p>
                   @if (one.result === 'FAILED') { <p>{{ one.problem }}</p> }
-                  @else if (one.reason && one.reason !== 'UNKNOWN') { <p>{{ t().reasons[one.reason] }}</p> }
+                  @else if (one.reason && one.reason !== 'UNKNOWN') { <p>{{ t().check.because(t().reasons[one.reason]) }}</p> }
                 } @else { <p class="word start">{{ t().check.waiting }}</p><p>{{ t().check.waitingAbout }}</p> }
               </div>
               <ml-bars [code]="last()?.code ?? 'MLCONF'" />
@@ -66,16 +70,17 @@ const SILENT = 'mlconf.silent';
             <section class="label closed">
               <div class="result"><p class="word"><span><ui-icon name="lock" /></span>{{ t().check.finished(moment(check.finalizedAt!)) }}</p>
                 <p class="code num long">{{ t().list.of(count(totals().confirmed), count(totals().expected)) }}</p>
-                <p>{{ current.remaining().length ? t().list.missing(count(current.remaining().length)) : t().check.finishComplete }}</p></div>
+                <p>{{ current.remaining().length ? t().list.missing(count(current.remaining().length)) : t().check.finishComplete }}</p>
+                @if (totals().extras) { <p>{{ t().list.extras(count(totals().extras)) }}</p> }</div>
               <ml-bars [code]="check.sessionId.slice(0, 12)" />
             </section>
           }
 
           <section class="card side">
             <div class="segmented" role="group">
-              @for (option of tabs(); track option) { <button type="button" [attr.aria-pressed]="option === tab()" (click)="chosen.set(option)">{{ t().check[option] }}@if (option !== 'recent') { &ngsp;<span class="num">{{ count(size(option)) }}</span> }</button> }
+              @for (option of tabs(); track option) { <button type="button" [attr.aria-pressed]="option === tab()" (click)="chosen.set(option)">{{ name(option) }}@if (option !== 'recent') { &ngsp;<span class="num">{{ count(size(option)) }}</span> }</button> }
             </div>
-            <ul tabindex="0" [attr.aria-label]="t().check[tab()]">
+            <ul tabindex="0" [attr.aria-label]="name(tab())">
               @switch (tab()) {
                 @case ('recent') {
                   @for (one of current.entries(); track one.id) {
@@ -98,7 +103,7 @@ const SILENT = 'mlconf.silent';
           </section>
         </div>
         @if (finishing()) {
-          <ui-panel [heading]="t().check.finish" [closeLabel]="t().close" (closed)="finishing.set(false); focus()">
+          <ui-panel [heading]="t().check.finish" [closeLabel]="t().close" (closed)="leavePanel()">
             <div class="ask">
               <p class="big num">{{ t().check.progress(count(totals().confirmed), count(totals().expected)) }}</p>
               <p>{{ current.remaining().length ? t().check.finishMissing(count(current.remaining().length)) : t().check.finishComplete }}</p>
@@ -118,7 +123,7 @@ const SILENT = 'mlconf.silent';
     .head .icon-btn:first-child { margin-left: -12px }
     .bone { height: 72px; margin-top: 84px }
     .alert { margin-bottom: 16px }
-    .strip { display: flex; align-items: center; gap: 32px; min-height: 72px; padding: 12px 24px }
+    .strip { display: flex; flex: none; align-items: center; gap: 32px; min-height: 72px; padding: 12px 24px }
     .strip p { flex: none }
     .strip strong { font-size: var(--text-xl); line-height: 1.33 }
     .strip .bar { flex: 1 }
@@ -133,19 +138,23 @@ const SILENT = 'mlconf.silent';
     .status i { width: 12px; height: 12px; border-radius: 50%; background: #17713a; box-shadow: 0 0 0 4px rgb(23 113 58 / .24) }
     .status button { min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: #c01028; color: #fff; font-weight: 600 }
     .label input { width: 100%; height: 56px; padding: 0 16px; border: 2px solid var(--ink); border-radius: var(--radius); background: #fff; color: var(--ink); font-size: var(--text-xl); font-weight: 600 }
-    .label input:focus { outline: 4px solid rgb(28 26 22 / .24); outline-offset: 0 }
+    .label input:focus { outline: 4px solid var(--ink); outline-offset: 2px }
     .label .btn { min-height: 56px; background: var(--ink); color: #fff }
     .label :focus-visible { outline-color: var(--ink) }
     .result { display: grid; align-content: center; gap: 8px; min-height: 240px; padding: 24px 32px; font-size: var(--text-lg) }
-    .word { display: flex; align-items: center; gap: 16px; font-size: var(--text-2xl); font-weight: 600; line-height: 1.125; letter-spacing: -.02em }
-    .word span { display: grid; place-content: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--ink); color: #fff }
-    .word ui-icon { width: 32px; height: 32px }
+    .word { display: flex; align-items: center; gap: 20px; font-size: clamp(2.5rem, 4.4vw, 4rem); font-weight: 600; line-height: 1.05; letter-spacing: -.035em }
+    .word.start, .closed .word { font-size: var(--text-2xl) }
+    .word span { display: grid; place-content: center; flex: none; width: 72px; height: 72px; border-radius: 50%; background: var(--ink); color: #fff }
+    .word ui-icon { width: 40px; height: 40px }
     [data-result=CONFIRMED] .word span { background: #17713a }
     [data-result=EXTRA] .word span, [data-result=FAILED] .word span, .word.bad span { background: #c01028 }
     .result[data-result=EXTRA], .result[data-result=FAILED] { background: #c01028; color: #fff }
     .result[data-result=EXTRA] .word span, .result[data-result=FAILED] .word span { background: #fff; color: #c01028 }
-    .code { font-size: clamp(3rem, 8vw, 7rem); font-weight: 700; line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere }
-    .code.long { font-size: clamp(2.5rem, 5.4vw, 5rem) }
+    /* From across the room: yellow goes on, black was already read, red goes aside. */
+    .result[data-result=REPEATED] { background: var(--ink); color: #fff }
+    .result[data-result=REPEATED] .word span { background: var(--label); color: var(--ink) }
+    .code { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 700; line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere }
+    .code.long { font-size: clamp(2rem, 4vw, 3.5rem) }
     .code.longer { font-size: clamp(1.5rem, 3vw, 2.5rem) }
     ml-bars { height: 72px; padding: 0 32px 24px }
     .side { display: grid; grid-template-rows: auto 1fr; padding: 16px 0 0; overflow: hidden }
@@ -172,10 +181,10 @@ const SILENT = 'mlconf.silent';
       .strip strong { font-size: var(--text-lg) }
       .strip p { font-size: var(--text-sm) }
       .strip p:nth-of-type(2) { justify-self: end }
-      .desk { grid-template-columns: 1fr; min-height: 0; padding-bottom: 80px }
+      .desk { grid-template-columns: 1fr; grid-template-rows: max-content auto; flex: none; min-height: 0; padding-bottom: 80px }
       .label form { gap: 4px 8px; padding: 8px 16px 16px }
       .result { min-height: 200px; padding: 20px 16px }
-      .word { gap: 12px; font-size: var(--text-xl) }
+      .word { gap: 12px; font-size: 2rem }
       .word span { width: 44px; height: 44px }
       .word ui-icon { width: 24px; height: 24px }
       ml-bars { height: 48px; padding: 0 16px 16px }
@@ -201,26 +210,39 @@ export class CheckScreen {
   protected readonly focused = signal(false);
   protected readonly finishing = signal(false);
   protected readonly silent = signal(localStorage.getItem(SILENT) === 'yes');
-  protected readonly chosen = signal<(typeof TABS)[number]>('recent');
+  protected readonly chosen = signal<(typeof TABS)[number] | null>(null);
 
   protected readonly open = computed(() => this.current.check()?.status === 'OPEN');
   protected readonly totals = this.current.totals;
-  protected readonly last = computed(() => this.current.entries()[0]);
+  /** A refusal stays in sight for a moment, even when the next package is scanned before its answer arrives. */
+  private readonly refusal = signal<Entry | null>(null);
+  protected readonly last = computed(() => this.refusal() ?? this.current.entries()[0]);
+  /** What a screen reader needs to hear and the screen shows in another way. */
+  protected readonly note = signal('');
+  private readonly later = focusLater();
   protected readonly tabs = computed(() => (this.open() ? TABS : TABS.slice(1)));
-  protected readonly tab = computed(() => (this.tabs().includes(this.chosen()) ? this.chosen() : 'remaining'));
+  /** Before the first scan, what is left to scan says more than an empty history. */
+  protected readonly tab = computed(() => {
+    const chosen = this.chosen() ?? (this.current.entries().length ? 'recent' : 'remaining');
+    return this.tabs().includes(chosen) ? chosen : 'remaining';
+  });
 
   constructor() {
     effect(() => void this.load(this.id()));
     // The scanner types wherever the focus is, so it starts in the field.
-    effect(() => this.field()?.nativeElement.focus());
+    effect(() => this.field()?.nativeElement.focus({ preventScroll: true }));
   }
 
   protected size(tab: (typeof TABS)[number]): number {
     return tab === 'extras' ? this.totals().extras : this.current.remaining().length;
   }
 
+  protected name(tab: (typeof TABS)[number]): string {
+    return tab === 'remaining' && this.open() ? t().check.toScan : t().check[tab];
+  }
+
   protected focus() {
-    this.field()?.nativeElement.focus();
+    this.field()?.nativeElement.focus({ preventScroll: true });
   }
 
   protected submit(event: Event) {
@@ -234,18 +256,26 @@ export class CheckScreen {
     // What a barcode can carry. The API refuses the rest too.
     this.invalid.set(!/^[\x20-\x7e]+$/.test(code));
     if (this.invalid()) return this.sound('FAILED');
-    void this.current.scan(code).then((entry) => this.sound(entry.result));
+    void this.current.scan(code).then((entry) => this.answer(entry));
   }
 
   protected resend(entry: Entry) {
-    void this.current.again(entry).then(({ result }) => this.sound(result));
+    void this.current.again(entry).then((one) => this.answer(one));
     this.focus();
   }
 
   protected toggleSound() {
     this.silent.set(!this.silent());
     localStorage.setItem(SILENT, this.silent() ? 'yes' : 'no');
+    this.note.set(this.silent() ? t().check.soundsOff : t().check.soundsOn);
     this.focus();
+  }
+
+  protected leavePanel() {
+    this.finishing.set(false);
+    // The field leaves the screen with the end of the check.
+    if (this.open()) this.focus();
+    else this.later('h1');
   }
 
   protected async finish() {
@@ -254,6 +284,7 @@ export class CheckScreen {
     this.problem.set('');
     try {
       await this.current.finish();
+      this.note.set(t().check.finished(moment(this.current.check()!.finalizedAt!)));
       this.panel()?.close();
     } catch (error) {
       this.problem.set(problemText(error));
@@ -270,6 +301,13 @@ export class CheckScreen {
       ...check.items.map((item) => [item.packageId, states[item.state], item.issueCategory ? t().reasons[item.issueCategory] : '']),
       ...check.extras.map((code) => [code, states.EXTRA, '']),
     ]));
+  }
+
+  private answer(entry: Entry) {
+    this.sound(entry.result);
+    if (entry.result !== 'EXTRA' && entry.result !== 'FAILED') return;
+    this.refusal.set(entry);
+    setTimeout(() => this.refusal.update((one) => (one === entry ? null : one)), REFUSAL);
   }
 
   private sound(result: Entry['result']) {
