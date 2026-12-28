@@ -39,8 +39,8 @@ test('a manager imports a list and scans without touching the mouse', async ({ p
   await page.locator('input[type=file]').setInputFiles({
     name: 'list.csv', mimeType: 'text/csv', buffer: Buffer.from('ID;;Reason\n1001;;Damaged product\n1002;;\n1003;;\nabc;;\n1002;;\n'),
   });
-  await expect(page.getByText('Lines skipped because the code is not a number: 5')).toBeVisible();
-  await expect(page.getByText('One repeated code was counted once.')).toBeVisible();
+  await expect(page.locator('.note', { hasText: 'Line 5 skipped: the code is not a number.' })).toBeVisible();
+  await expect(page.locator('.note', { hasText: 'One repeated code was counted once.' })).toBeVisible();
   await page.getByRole('button', { name: 'Start with 3 packages' }).click();
 
   await expect(page.getByLabel('Scan or type a code')).toBeFocused();
@@ -123,7 +123,7 @@ test('finishing asks first and records what is missing', async ({ page }) => {
   await expect(page.getByLabel('Scan or type a code')).toHaveCount(0);
 
   const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download the result' }).click();
+  await page.getByRole('button', { name: 'Download' }).click();
   const text = Buffer.concat(await (await (await downloading).createReadStream()).toArray()).toString('utf8');
   expect(text).toContain('"1003";"Missing"');
   expect(text).toContain('"9999";"Extra"');

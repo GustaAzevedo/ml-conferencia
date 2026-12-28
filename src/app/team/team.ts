@@ -25,7 +25,7 @@ import { Shell } from '../shared/shell';
                 @if (removing() === one.id) {
                   <p>{{ t().team.sure(one.username) }}</p>
                   <button type="button" class="btn soft" (click)="keep(one)">{{ t().team.keep }}</button>
-                  <button type="button" class="btn danger" [disabled]="busy()" (click)="remove(one)">{{ t().team.remove }}</button>
+                  <button type="button" class="btn danger" [attr.aria-disabled]="busy() || null" (click)="remove(one)">{{ t().team.remove }}</button>
                 } @else {
                   <span class="avatar" aria-hidden="true">{{ one.username.slice(0, 2).toUpperCase() }}</span>
                   <p><strong>{{ one.username }}</strong><br><span class="quiet small">{{ t().roles[one.role] }}</span></p>
@@ -40,13 +40,15 @@ import { Shell } from '../shared/shell';
         <section class="card" aria-labelledby="add">
           <h2 id="add">{{ t().team.add }}</h2>
           <form (ngSubmit)="add()">
-            <label class="field">{{ t().team.username }} <input #first class="input" name="username" [(ngModel)]="username" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="40"><small>{{ t().team.usernameHelp }}</small></label>
-            <label class="field">{{ t().team.password }} <input class="input" name="password" type="password" [(ngModel)]="password" autocomplete="new-password" required><small>{{ t().team.passwordHelp }}</small></label>
+            <label class="field">{{ t().team.username }} <input #first class="input" name="username" [(ngModel)]="username" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="40" [attr.aria-invalid]="!!usernameProblem()" aria-describedby="username-problem username-help"><small id="username-problem" class="wrong" role="alert">{{ usernameProblem() }}</small><small id="username-help">{{ t().team.usernameHelp }}</small></label>
+            <label class="field">{{ t().team.password }} <input class="input" name="password" type="password" [(ngModel)]="password" autocomplete="new-password" required [attr.aria-invalid]="!!passwordProblem()" aria-describedby="password-problem password-help"><small id="password-problem" class="wrong" role="alert">{{ passwordProblem() }}</small><small id="password-help">{{ t().team.passwordHelp }}</small></label>
             <fieldset><legend>{{ t().team.role }}</legend>
               @for (option of roles; track option) {
                 <button type="button" class="choice" [attr.aria-pressed]="option === role()" (click)="role.set(option)"><strong>{{ t().roles[option] }}</strong><span class="small">{{ t().team.roleAbout[option] }}</span></button>
               }</fieldset>
-            <button class="btn large" [disabled]="busy()">{{ t().team.create }}</button>
+            @if (addProblem()) { <p class="alert" role="alert"><ui-icon name="warning" />{{ addProblem() }}</p> }
+            <button class="btn large" [attr.aria-disabled]="busy() || null">{{ t().team.create }}</button>
+            <p class="said" role="status">{{ added() }}</p>
           </form>
         </section>
       </div>
@@ -56,7 +58,10 @@ import { Shell } from '../shared/shell';
     .head .btn { display: none }
     section { align-self: stretch; padding: 24px }
     h2 { margin-bottom: 12px }
-    .alert { margin-bottom: 16px }
+    ml-shell > .alert { margin-bottom: 16px }
+    .wrong { color: var(--danger); font-weight: 600 }
+    .wrong:empty { display: none }
+    form .said { margin: 0 }
     li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; min-height: 88px; padding: 12px 0; border-bottom: 1px solid var(--line) }
     li p { margin-right: auto; line-height: 1.375 }
     li .bone { width: 100%; height: 44px }
@@ -83,17 +88,27 @@ export class TeamScreen {
   protected readonly busy = signal(false);
   protected readonly problem = signal('');
   protected readonly said = signal('');
+  /** The form is far from the list on a phone, so it has its own messages. */
+  protected readonly added = signal('');
+  protected readonly addProblem = signal('');
+  protected readonly usernameProblem = signal('');
+  protected readonly passwordProblem = signal('');
 
   constructor() {
     void this.run(async () => {});
   }
 
-  protected add() {
+  protected async add() {
+    this.added.set('');
+    this.usernameProblem.set(/^[a-z0-9.-]{3,40}$/i.test(this.username.trim()) ? '' : t().problems.INVALID_USERNAME);
+    this.passwordProblem.set(this.password.length >= 10 ? '' : t().problems.WEAK_PASSWORD);
+    if (this.usernameProblem()) return this.later('[name=username]');
+    if (this.passwordProblem()) return this.later('[name=password]');
     return this.run(async () => {
       const added = await firstValueFrom(this.http.post<Member>('/api/team', { username: this.username, password: this.password, role: this.role() }));
       this.username = this.password = '';
-      this.said.set(t().team.added(added.username));
-    });
+      this.added.set(t().team.added(added.username));
+    }, this.addProblem);
   }
 
   protected ask(member: Member) {
@@ -115,16 +130,16 @@ export class TeamScreen {
     });
   }
 
-  private async run(action: () => Promise<void>) {
+  private async run(action: () => Promise<void>, problem = this.problem) {
     if (this.busy()) return;
     this.busy.set(true);
-    this.problem.set('');
+    problem.set('');
     this.said.set('');
     try {
       await action();
       this.members.set(await firstValueFrom(this.http.get<Member[]>('/api/team')));
     } catch (error) {
-      this.problem.set(problemText(error));
+      problem.set(problemText(error));
     } finally {
       this.busy.set(false);
     }

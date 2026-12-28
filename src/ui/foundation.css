@@ -53,8 +53,8 @@ button { cursor: pointer }
 .btn:disabled, .btn[aria-disabled=true] { opacity: .5; cursor: default; scale: none }
 .btn[aria-busy=true] { cursor: progress }
 .icon-btn { display: inline-grid; place-content: center; flex: none; width: var(--control); height: var(--control); padding: 0; border: 0; border-radius: var(--radius); background: none; color: inherit; transition: background-color var(--fast) }
-.icon-btn:hover:not(:disabled) { background: var(--sunken) }
-.icon-btn:disabled { opacity: .35; cursor: default }
+.icon-btn:hover:not(:disabled, [aria-disabled=true]) { background: var(--sunken) }
+.icon-btn:disabled, .icon-btn[aria-disabled=true] { opacity: .35; cursor: default }
 
 /* Surfaces */
 .card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-1) }

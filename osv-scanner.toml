@@ -1,0 +1,11 @@
+# The advisories below stay open for the package name because SheetJS left the npm registry.
+# The fixes are in the version used here, installed from the author's own address.
+[[IgnoredVulns]]
+id = "GHSA-4r6h-8v6p-xvw6"
+ignoreUntil = 2027-06-30T00:00:00Z
+reason = "Fixed in 0.19.3. This project uses 0.20.3."
+
+[[IgnoredVulns]]
+id = "GHSA-5pgg-2g8v-p4x9"
+ignoreUntil = 2027-06-30T00:00:00Z
+reason = "Fixed in 0.20.2. This project uses 0.20.3."

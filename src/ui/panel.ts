@@ -21,7 +21,7 @@ import { Icon } from './icon';
   styles: `
     dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 440px); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 12px; border: 0; background: none; color: inherit; overflow: hidden }
     dialog::backdrop { background: rgb(8 16 28 / .4) }
-    .sheet { height: 100%; padding: 12px 24px 24px; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-3) }
+    .sheet { height: 100%; scroll-padding-bottom: 100px; padding: 12px 24px 24px; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-3) }
     header { position: sticky; top: -12px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 -12px 12px 0; padding-block: 8px; background: var(--surface) }
     @media (prefers-reduced-motion: no-preference) {
       dialog[open] .sheet { animation: arrive var(--slow) var(--ease) }

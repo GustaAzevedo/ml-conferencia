@@ -21,7 +21,7 @@ import { Session } from './session';
           @if (problem()) { <p id="problem" class="alert" role="alert"><ui-icon name="warning" />{{ problem() }}</p> }
           <label class="field">{{ t().account.username }} <input class="input" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" [(ngModel)]="username" required></label>
           <label class="field">{{ t().account.password }} <input class="input" name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required [attr.aria-describedby]="problem() ? 'problem' : null"></label>
-          <button class="btn large" [disabled]="busy()">{{ t().account.enter }}</button>
+          <button class="btn large" [attr.aria-disabled]="busy() || null">{{ t().account.enter }}</button>
         </form>
         <p class="quiet small">{{ t().account.help }}</p>
       </div>

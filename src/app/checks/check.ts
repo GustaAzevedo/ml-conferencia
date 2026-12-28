@@ -55,7 +55,7 @@ const REFUSAL = 1500;
                        (focus)="focused.set(true)" (blur)="focused.set(false)">
                 <button class="btn large">{{ t().check.add }}</button>
               </form>
-              <div class="result" role="status" aria-live="assertive" [attr.data-result]="last()?.result">
+              <div class="result" role="status" aria-live="assertive" [attr.data-result]="invalid() ? 'FAILED' : last()?.result">
                 @if (invalid()) { <p class="word bad"><span><ui-icon name="warning" /></span>{{ t().check.invalid }}</p> }
                 @else if (last(); as one) {
                   <p class="word"><span><ui-icon [name]="icons[one.result]" /></span>{{ one.result === 'SENDING' ? t().check.sending : t().check.results[one.result] }}</p>
@@ -68,16 +68,16 @@ const REFUSAL = 1500;
             </section>
           } @else {
             <section class="label closed">
-              <div class="result"><p class="word"><span><ui-icon name="lock" /></span>{{ t().check.finished(moment(check.finalizedAt!)) }}</p>
-                <p class="code num long">{{ t().list.of(count(totals().confirmed), count(totals().expected)) }}</p>
-                <p>{{ current.remaining().length ? t().list.missing(count(current.remaining().length)) : t().check.finishComplete }}</p>
-                @if (totals().extras) { <p>{{ t().list.extras(count(totals().extras)) }}</p> }</div>
+              <div class="result"><p class="word num"><span><ui-icon name="lock" /></span>{{ t().list.of(count(totals().confirmed), count(totals().expected)) }}</p>
+                <p><strong>{{ current.remaining().length ? t().list.missing(count(current.remaining().length)) : t().check.finishComplete }}</strong></p>
+                @if (totals().extras) { <p><strong>{{ t().list.extras(count(totals().extras)) }}</strong></p> }
+                <p>{{ t().check.finished(moment(check.finalizedAt!)) }}</p></div>
               <ml-bars [code]="check.sessionId.slice(0, 12)" />
             </section>
           }
 
           <section class="card side">
-            <div class="segmented" role="group">
+            <div class="segmented" role="group" [attr.aria-label]="t().check.lists">
               @for (option of tabs(); track option) { <button type="button" [attr.aria-pressed]="option === tab()" (click)="chosen.set(option)">{{ name(option) }}@if (option !== 'recent') { &ngsp;<span class="num">{{ count(size(option)) }}</span> }</button> }
             </div>
             <ul tabindex="0" [attr.aria-label]="name(tab())">
@@ -109,7 +109,7 @@ const REFUSAL = 1500;
               <p>{{ current.remaining().length ? t().check.finishMissing(count(current.remaining().length)) : t().check.finishComplete }}</p>
               <p class="quiet">{{ t().check.finishAbout }}</p>
               @if (problem()) { <p class="alert" role="alert"><ui-icon name="warning" />{{ problem() }}</p> }
-              <button type="button" class="btn large" [disabled]="busy()" (click)="finish()">{{ t().check.finishYes }}</button>
+              <button type="button" class="btn large" [attr.aria-disabled]="busy() || null" (click)="finish()">{{ t().check.finishYes }}</button>
               <button type="button" class="btn soft large" (click)="panel()?.close()">{{ t().check.keep }}</button>
             </div>
           </ui-panel>
@@ -131,7 +131,7 @@ const REFUSAL = 1500;
     .desk { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; flex: 1; min-height: 440px; margin-top: 16px }
     .label { display: grid; grid-template-rows: auto 1fr auto; border-radius: var(--radius-lg); background: var(--label); color: var(--ink); overflow: hidden }
     .label.closed { grid-template-rows: 1fr auto }
-    .label form { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 16px 32px 24px; border-bottom: 2px dashed rgb(28 26 22 / .35) }
+    .label form { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 16px 32px 24px; border-bottom: 2px dashed rgb(28 26 22 / .35) }
     .line { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px }
     .label label { font-size: var(--text-sm); font-weight: 600 }
     .status { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-sm); font-weight: 600 }
@@ -142,8 +142,8 @@ const REFUSAL = 1500;
     .label .btn { min-height: 56px; background: var(--ink); color: #fff }
     .label :focus-visible { outline-color: var(--ink) }
     .result { display: grid; align-content: center; gap: 8px; min-height: 240px; padding: 24px 32px; font-size: var(--text-lg) }
-    .word { display: flex; align-items: center; gap: 20px; font-size: clamp(2.5rem, 4.4vw, 4rem); font-weight: 600; line-height: 1.05; letter-spacing: -.035em }
-    .word.start, .closed .word { font-size: var(--text-2xl) }
+    .word { display: flex; align-items: center; gap: 20px; font-size: clamp(2.5rem, 4.8vw, 4.5rem); font-weight: 600; line-height: 1.05; letter-spacing: -.035em }
+    .word.start { font-size: var(--text-2xl) }
     .word span { display: grid; place-content: center; flex: none; width: 72px; height: 72px; border-radius: 50%; background: var(--ink); color: #fff }
     .word ui-icon { width: 40px; height: 40px }
     [data-result=CONFIRMED] .word span { background: #17713a }
@@ -153,9 +153,9 @@ const REFUSAL = 1500;
     /* From across the room: yellow goes on, black was already read, red goes aside. */
     .result[data-result=REPEATED] { background: var(--ink); color: #fff }
     .result[data-result=REPEATED] .word span { background: var(--label); color: var(--ink) }
-    .code { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 700; line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere }
-    .code.long { font-size: clamp(2rem, 4vw, 3.5rem) }
-    .code.longer { font-size: clamp(1.5rem, 3vw, 2.5rem) }
+    .code { font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 600; line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere }
+    .code.long { font-size: clamp(1.75rem, 3vw, 2.5rem) }
+    .code.longer { font-size: clamp(1.25rem, 2.4vw, 2rem) }
     ml-bars { height: 72px; padding: 0 32px 24px }
     .side { display: grid; grid-template-rows: auto 1fr; padding: 16px 0 0; overflow: hidden }
     .side .segmented { margin: 0 16px 8px }
@@ -182,9 +182,10 @@ const REFUSAL = 1500;
       .strip p { font-size: var(--text-sm) }
       .strip p:nth-of-type(2) { justify-self: end }
       .desk { grid-template-columns: 1fr; grid-template-rows: max-content auto; flex: none; min-height: 0; padding-bottom: 80px }
-      .label form { gap: 4px 8px; padding: 8px 16px 16px }
+      .label form { gap: 8px; padding: 8px 16px 16px }
       .result { min-height: 200px; padding: 20px 16px }
-      .word { gap: 12px; font-size: 2rem }
+      .word { gap: 12px; font-size: 2.25rem }
+      .code { font-size: 1.75rem }
       .word span { width: 44px; height: 44px }
       .word ui-icon { width: 24px; height: 24px }
       ml-bars { height: 48px; padding: 0 16px 16px }
@@ -304,6 +305,7 @@ export class CheckScreen {
   }
 
   private answer(entry: Entry) {
+    this.invalid.set(false);
     this.sound(entry.result);
     if (entry.result !== 'EXTRA' && entry.result !== 'FAILED') return;
     this.refusal.set(entry);

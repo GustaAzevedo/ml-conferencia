@@ -43,7 +43,7 @@ import { LanguagePicker, t } from './language';
       nav a { flex-direction: column; justify-content: center; gap: 4px; font-size: var(--text-xs); line-height: 16px }
       nav a.on { background: none; color: var(--text) }
       nav a.on ui-icon { background: var(--accent-soft); border-radius: var(--radius-full); padding: 0 16px; box-sizing: content-box }
-      .foot { position: absolute; top: 12px; right: 16px; padding: 0; display: none }
+      .foot { position: absolute; top: 20px; right: 16px; padding: 0; display: none }
       :host(.with-tools) .foot { display: block }
       .tools { margin: 0 }
     }`,

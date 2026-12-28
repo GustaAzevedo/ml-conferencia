@@ -81,6 +81,7 @@ import { Checks, Summary } from './checks';
     .empty { flex: 1; align-content: center }
     .empty .btn { margin-top: 16px }
     .none { padding: 16px 0 }
+    @media (max-width: 359px) { h1 { font-size: var(--text-md) !important } }
     @media (max-width: 899px) { .head { padding-right: 192px } .head .btn { position: fixed; right: 16px; bottom: 80px; z-index: 5; box-shadow: var(--shadow-3) } .closed a { grid-template-columns: minmax(0, 1fr) 20px; gap: 4px 12px; padding: 16px } .closed a > :not(ui-icon) { grid-column: 1 } .closed a > ui-icon { grid-area: 1 / 2 / 4 } }`,
 })
 export class CheckList {

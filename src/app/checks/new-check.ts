@@ -19,7 +19,7 @@ const SHOWN = 8;
     <ml-shell>
       <header class="head"><a class="icon-btn" routerLink="/" [attr.aria-label]="t().back"><ui-icon name="chevronLeft" /></a><h1>{{ t().new.title }}</h1></header>
       <input #file class="sr" type="file" tabindex="-1" aria-hidden="true" accept=".xlsx,.xls,.csv" (change)="choose(file.files?.[0]); file.value = ''">
-      <p class="sr" role="status">{{ list() ? t().new.found(count(list()!.packages.length)) : '' }}</p>
+      <p class="sr" role="status">{{ about() }}</p>
       <div class="page">
         <section class="card main">
           @if (problem()) { <p class="alert" role="alert"><ui-icon name="warning" />{{ problem() }}</p> }
@@ -36,12 +36,12 @@ const SHOWN = 8;
               <thead><tr><th scope="col">{{ t().new.line }}</th><th scope="col">{{ t().new.code }}</th><th scope="col">{{ t().new.reason }}</th></tr></thead>
               <tbody>@for (row of shown(); track row.packageId) { <tr><td class="num quiet">{{ row.line }}</td><td class="num"><strong>{{ row.packageId }}</strong></td><td>{{ t().reasons[row.issueCategory] }}</td></tr> }</tbody>
             </table>
-            <button type="button" class="btn large start" [disabled]="busy()" (click)="start(read)"><ui-icon name="scan" />{{ t().new.start(count(read.packages.length)) }}</button>
+            <button type="button" class="btn large start" [attr.aria-disabled]="busy() || null" (click)="start(read)"><ui-icon name="scan" />{{ t().new.start(count(read.packages.length)) }}</button>
           } @else {
             <div class="drop" [class.over]="over()" data-art (dragover)="$event.preventDefault(); over.set(true)" (dragleave)="over.set(false)" (drop)="drop($event)">
               <span class="mark"><ui-icon name="upload" /></span>
               <h2>{{ t().new.drop }}</h2><p>{{ t().new.or }}</p>
-              <button type="button" class="btn large" [disabled]="busy()" (click)="file.click()">{{ t().new.choose }}</button>
+              <button type="button" class="btn large" [attr.aria-disabled]="busy() || null" (click)="file.click()">{{ t().new.choose }}</button>
             </div>
           }
         </section>
@@ -90,7 +90,7 @@ const SHOWN = 8;
     th:first-child, td:first-child { width: 64px }
     .start { justify-self: start }
     @media (max-width: 1199px) { .page { grid-template-columns: 1fr } }
-    @media (max-width: 899px) { .page { gap: 16px; padding-bottom: 80px } .main { padding: 16px } .drop { min-height: 320px } .reasons { grid-template-columns: 1fr 1fr } .reasons li:nth-child(3) { border-left: 0 } .reasons li:nth-child(n + 3) { border-top: 1px solid var(--line) } .start { position: sticky; bottom: 80px; justify-self: stretch; box-shadow: var(--shadow-3) } .reasons li:nth-child(3) { padding-left: 0 } }`,
+    @media (max-width: 899px) { .page { gap: 16px; padding-bottom: 80px } .main { padding: 16px } .drop { min-height: 320px } .reasons { grid-template-columns: 1fr 1fr } .reasons li:nth-child(3) { border-left: 0 } .reasons li:nth-child(n + 3) { border-top: 1px solid var(--line) } .start { position: sticky; bottom: 0; z-index: 1; justify-self: stretch; box-shadow: 0 0 0 16px var(--surface) } .reasons li:nth-child(3) { padding-left: 0 } }`,
 })
 export class NewCheck {
   private readonly api = inject(Checks);
@@ -109,6 +109,13 @@ export class NewCheck {
   protected readonly lines = computed(() => {
     const { ignored } = this.list()!;
     return ignored.length > 10 ? `${ignored.slice(0, 10).join(', ')}…` : ignored.join(', ');
+  });
+
+  /** Everything a person who can't see the screen should know before starting. */
+  protected readonly about = computed(() => {
+    const list = this.list();
+    if (!list) return '';
+    return [t().new.found(count(list.packages.length)), list.ignored.length ? t().new.ignored(this.lines()) : '', list.repeated ? t().new.repeated(count(list.repeated)) : ''].filter(Boolean).join('. ');
   });
 
   protected drop(event: DragEvent) {
