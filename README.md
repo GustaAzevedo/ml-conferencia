@@ -2,6 +2,8 @@
 
 Angular app that replaces paper checklists when checking packages in a logistics operation. Import the expected list, scan the barcodes, and see right away what matches, what is missing and what is extra.
 
+![Recording of a package check: the sample list is imported, four codes are scanned and the totals change to three matched, two missing and one extra](docs/images/check.gif)
+
 Checks are saved by the [backend](https://github.com/GustaAzevedo/MLConf-Back). The interface is in Portuguese.
 
 **To run the whole system with one command, start from the [backend repository](https://github.com/GustaAzevedo/MLConf-Back#run-the-whole-system).** You only need Docker.
